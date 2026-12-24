@@ -1,0 +1,28 @@
+name: seal-build
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build browser bundles
+        run: make browserify
+      - name: Smoke-test browser bundles
+        run: node .github/seal-dist-smoke.js
+      - name: Pack
+        run: npm pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: js-yaml-tgz
+          path: js-yaml-*.tgz
+          if-no-files-found: error

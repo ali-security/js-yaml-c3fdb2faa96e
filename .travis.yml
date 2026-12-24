@@ -1,2 +1,10 @@
 language: node_js
 node_js: node
+dist: jammy
+script:
+  - node -e "require('./bower.json')"
+  - node -e "require('./package.json')"
+  - ./node_modules/.bin/mocha -R spec
+  - grep -rn "test.skip(" test
+  - echo "SKIPPED 'Recursive custom objects' (test/units/alias-nodes.js:57) - upstream test.skip, feature not implemented yet (upstream issue 141)"
+  - echo "SKIPPED 'Block scalar chomping does not work on zero indent' (test/issues/0221.js:8) - upstream test.skip, known open upstream parser bug"
